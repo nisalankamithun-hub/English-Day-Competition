@@ -1,0 +1,2054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zonal English Language Day Competition 2026 - Management System</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --sidebar-width: 280px;
+            --header-height: 70px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f1f5f9;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        /* Layout */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+            color: #fff;
+        }
+
+        .sidebar-header .zone-name {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        .sidebar-header .year-badge {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-top: 8px;
+            font-weight: bold;
+        }
+
+        .nav-menu {
+            padding: 20px 0;
+        }
+
+        .nav-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.05);
+            border-left-color: var(--primary);
+        }
+
+        .nav-item.active {
+            background: rgba(37, 99, 235, 0.15);
+            border-left-color: var(--primary);
+            color: #60a5fa;
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-section {
+            padding: 10px 20px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #64748b;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            transition: margin-left 0.3s;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--dark);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 16px;
+            background: var(--light);
+            border-radius: 30px;
+        }
+
+        .user-info i {
+            color: var(--primary);
+        }
+
+        .logout-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: opacity 0.3s;
+        }
+
+        .logout-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* Content Area */
+        .content {
+            padding: 30px;
+            max-width: 1400px;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .breadcrumb {
+            color: var(--secondary);
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.blue { background: #dbeafe; color: #2563eb; }
+        .stat-icon.green { background: #d1fae5; color: #059669; }
+        .stat-icon.orange { background: #ffedd5; color: #ea580c; }
+        .stat-icon.purple { background: #f3e8ff; color: #9333ea; }
+
+        .stat-info h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .stat-info p {
+            color: var(--secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f8fafc;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-primary { background: #dbeafe; color: #1d4ed8; }
+        .badge-success { background: #d1fae5; color: #065f46; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--dark);
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            background: #f8fafc;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        /* Search and Filters */
+        .search-filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px 12px 40px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--secondary);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            font-weight: 600;
+            color: var(--secondary);
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .tab:hover {
+            color: var(--primary);
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        /* Login Page */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-header h1 {
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        .login-header p {
+            color: var(--secondary);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-footer {
+            padding: 20px 24px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--secondary);
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+
+        /* File Upload */
+        .upload-zone {
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: var(--primary);
+            background: #f8fafc;
+        }
+
+        .upload-zone i {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        /* Grid for Results Entry */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .result-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+        .result-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .result-card.disabled {
+            opacity: 0.5;
+            background: #f1f5f9;
+            pointer-events: none;
+        }
+
+        .result-card h4 {
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .search-filters {
+                flex-direction: column;
+            }
+
+            .search-box {
+                min-width: 100%;
+            }
+        }
+
+        /* Loading */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Hidden */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Print styles */
+        @media print {
+            .sidebar, .header, .btn-group, .search-filters {
+                display: none !important;
+            }
+            
+            .main-content {
+                margin-left: 0 !important;
+            }
+            
+            .card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+        }
+
+        /* Certificate Preview */
+        .certificate-preview {
+            background: linear-gradient(135deg, #f6f3e9 0%, #fff 100%);
+            border: 8px solid #d4af37;
+            padding: 40px;
+            text-align: center;
+            font-family: 'Georgia', serif;
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .certificate-preview::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            border: 2px solid #d4af37;
+            pointer-events: none;
+        }
+
+        .certificate-header {
+            font-size: 2.5rem;
+            color: #1e3a8a;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .certificate-subheader {
+            font-size: 1.2rem;
+            color: #b45309;
+            margin-bottom: 30px;
+        }
+
+        .certificate-body {
+            font-size: 1.1rem;
+            line-height: 2;
+            margin: 30px 0;
+        }
+
+        .certificate-name {
+            font-size: 2rem;
+            color: #1e3a8a;
+            font-weight: bold;
+            margin: 20px 0;
+            text-decoration: underline;
+            text-decoration-color: #d4af37;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: white;
+            padding: 16px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 300px;
+            animation: slideInRight 0.3s ease;
+            border-left: 4px solid var(--primary);
+        }
+
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--danger); }
+        .toast.warning { border-left-color: var(--warning); }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Division Tabs specific */
+        .division-content {
+            display: none;
+        }
+
+        .division-content.active {
+            display: block;
+        }
+
+        /* Grade Category Matrix */
+        .category-matrix {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .matrix-item {
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .matrix-item:hover {
+            border-color: var(--primary);
+            background: white;
+        }
+
+        .matrix-item.selected {
+            border-color: var(--primary);
+            background: #dbeafe;
+        }
+
+        .matrix-item.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            background: #e2e8f0;
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <h1><i class="fas fa-graduation-cap"></i> English Day 2026</h1>
+                <p>Zonal & Divisional Competition Management System</p>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-control" id="username" required placeholder="Enter username">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" id="password" required placeholder="Enter password">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+            </form>
+            <div style="text-align: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
+                <p style="font-size: 0.85rem; color: var(--secondary);">
+                    Default Admin: <strong>Dim</strong> / <strong>admin123</strong>
+                </p>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="app.guestLogin()" style="margin-top: 10px;">
+                    <i class="fas fa-user"></i> Continue as Guest (View Only)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="appContainer" class="app-container hidden">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h1><i class="fas fa-trophy"></i> English Day</h1>
+                <div class="zone-name" id="sidebarZoneName">Dimbulagala Zone</div>
+                <span class="year-badge" id="sidebarYear">2026</span>
+            </div>
+            
+            <nav class="nav-menu">
+                <div class="nav-section">Main</div>
+                <div class="nav-item active" onclick="app.navigate('dashboard')">
+                    <i class="fas fa-home"></i> Dashboard
+                </div>
+                <div class="nav-item" onclick="app.navigate('template')">
+                    <i class="fas fa-download"></i> Download Template
+                </div>
+                <div class="nav-item" onclick="app.navigate('upload')">
+                    <i class="fas fa-cloud-upload-alt"></i> Upload Students
+                </div>
+
+                <div class="nav-section">Lists</div>
+                <div class="nav-item" onclick="app.navigate('schools')">
+                    <i class="fas fa-school"></i> School-wise Lists
+                </div>
+                <div class="nav-item" onclick="app.navigate('divisions')">
+                    <i class="fas fa-map-marker-alt"></i> Division-wise Lists
+                </div>
+                <div class="nav-item" onclick="app.navigate('master')">
+                    <i class="fas fa-list-alt"></i> Zonal Master List
+                </div>
+
+                <div class="nav-section">Management</div>
+                <div class="nav-item admin-only hidden" onclick="app.navigate('index-generator')">
+                    <i class="fas fa-fingerprint"></i> Index Generator
+                </div>
+                <div class="nav-item admin-only hidden" onclick="app.navigate('results-entry')">
+                    <i class="fas fa-edit"></i> Results Entry
+                </div>
+                <div class="nav-item" onclick="app.navigate('results-search')">
+                    <i class="fas fa-search"></i> Results Search
+                </div>
+                <div class="nav-item admin-only hidden" onclick="app.navigate('certificates')">
+                    <i class="fas fa-certificate"></i> Certificates
+                </div>
+
+                <div class="nav-section">Settings</div>
+                <div class="nav-item admin-only hidden" onclick="app.navigate('settings')">
+                    <i class="fas fa-cog"></i> System Settings
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <button class="menu-toggle" onclick="app.toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="header-right">
+                    <div class="user-info">
+                        <i class="fas fa-user-circle"></i>
+                        <span id="currentUser">Admin</span>
+                        <span class="badge badge-primary" id="userRole">Admin</span>
+                    </div>
+                    <button class="logout-btn" onclick="app.logout()">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </header>
+
+            <div class="content" id="mainContent">
+                <!-- Dynamic Content Loaded Here -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Modal Title</h3>
+                <button class="close-btn" onclick="app.closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Modal Content -->
+            </div>
+            <div class="modal-footer" id="modalFooter">
+                <button class="btn btn-secondary" onclick="app.closeModal()">Cancel</button>
+                <button class="btn btn-primary" id="modalConfirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        const app = {
+            data: {
+                settings: {
+                    zoneName: 'Dimbulagala Zone',
+                    year: '2026',
+                    divisions: ['Welikanda', 'Dimbulagala', 'Aralaganwila'],
+                    categories: ['Handwriting', 'Recitation', 'Spelling', 'Dictation', 'Creative Writing', 'Impromptu Speech', 'Prepared Speech'],
+                    grades: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13'],
+                    indexFormat: {
+                        'Welikanda': 'WL',
+                        'Dimbulagala': 'DM',
+                        'Aralaganwila': 'AR'
+                    }
+                },
+                students: [],
+                schools: [],
+                results: [],
+                uploads: [],
+                currentUser: null,
+                isAdmin: false
+            },
+
+            init() {
+                this.loadData();
+                this.setupEventListeners();
+                
+                // Check if already logged in
+                const session = localStorage.getItem('currentSession');
+                if (session) {
+                    const user = JSON.parse(session);
+                    this.login(user.username, user.isAdmin);
+                }
+            },
+
+            loadData() {
+                const saved = localStorage.getItem('englishDayData');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    this.data = { ...this.data, ...parsed };
+                }
+            },
+
+            saveData() {
+                localStorage.setItem('englishDayData', JSON.stringify(this.data));
+            },
+
+            setupEventListeners() {
+                document.getElementById('loginForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const username = document.getElementById('username').value;
+                    const password = document.getElementById('password').value;
+                    
+                    if (username === 'Dim' && password === 'admin123') {
+                        this.login(username, true);
+                    } else {
+                        this.showToast('Invalid credentials', 'error');
+                    }
+                });
+            },
+
+            login(username, isAdmin) {
+                this.data.currentUser = username;
+                this.data.isAdmin = isAdmin;
+                localStorage.setItem('currentSession', JSON.stringify({ username, isAdmin }));
+                
+                document.getElementById('loginPage').classList.add('hidden');
+                document.getElementById('appContainer').classList.remove('hidden');
+                
+                document.getElementById('currentUser').textContent = username;
+                document.getElementById('userRole').textContent = isAdmin ? 'Admin' : 'Guest';
+                
+                // Show/hide admin features
+                document.querySelectorAll('.admin-only').forEach(el => {
+                    el.classList.toggle('hidden', !isAdmin);
+                });
+
+                this.updateSidebarInfo();
+                this.navigate('dashboard');
+                this.showToast(`Welcome, ${username}!`, 'success');
+            },
+
+            guestLogin() {
+                this.login('Guest', false);
+            },
+
+            logout() {
+                localStorage.removeItem('currentSession');
+                location.reload();
+            },
+
+            updateSidebarInfo() {
+                document.getElementById('sidebarZoneName').textContent = this.data.settings.zoneName;
+                document.getElementById('sidebarYear').textContent = this.data.settings.year;
+            },
+
+            toggleSidebar() {
+                document.getElementById('sidebar').classList.toggle('active');
+            },
+
+            navigate(page) {
+                // Update active nav
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.classList.remove('active');
+                    if (item.getAttribute('onclick')?.includes(page)) {
+                        item.classList.add('active');
+                    }
+                });
+
+                // Close sidebar on mobile
+                if (window.innerWidth <= 768) {
+                    document.getElementById('sidebar').classList.remove('active');
+                }
+
+                // Render page content
+                const content = document.getElementById('mainContent');
+                switch(page) {
+                    case 'dashboard':
+                        content.innerHTML = this.renderDashboard();
+                        break;
+                    case 'template':
+                        content.innerHTML = this.renderTemplate();
+                        break;
+                    case 'upload':
+                        content.innerHTML = this.renderUpload();
+                        break;
+                    case 'schools':
+                        content.innerHTML = this.renderSchools();
+                        break;
+                    case 'divisions':
+                        content.innerHTML = this.renderDivisions();
+                        break;
+                    case 'master':
+                        content.innerHTML = this.renderMasterList();
+                        break;
+                    case 'index-generator':
+                        content.innerHTML = this.renderIndexGenerator();
+                        break;
+                    case 'results-entry':
+                        content.innerHTML = this.renderResultsEntry();
+                        break;
+                    case 'results-search':
+                        content.innerHTML = this.renderResultsSearch();
+                        break;
+                    case 'certificates':
+                        content.innerHTML = this.renderCertificates();
+                        break;
+                    case 'settings':
+                        content.innerHTML = this.renderSettings();
+                        break;
+                }
+            },
+
+            // Page Renderers
+            renderDashboard() {
+                const stats = this.calculateStats();
+                return `
+                    <h1 class="page-title">Dashboard</h1>
+                    <div class="breadcrumb">Overview of ${this.data.settings.zoneName} - ${this.data.settings.year}</div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon blue">
+                                <i class="fas fa-school"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>${stats.totalSchools}</h3>
+                                <p>Total Schools</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon green">
+                                <i class="fas fa-user-graduate"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>${stats.totalStudents}</h3>
+                                <p>Total Students</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon orange">
+                                <i class="fas fa-trophy"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>${stats.totalResults}</h3>
+                                <p>Results Entered</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon purple">
+                                <i class="fas fa-award"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>${stats.totalCategories}</h3>
+                                <p>Competition Categories</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Recent Activity</h2>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Activity</th>
+                                        <th>School</th>
+                                        <th>Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${this.data.uploads.slice(-5).reverse().map(upload => `
+                                        <tr>
+                                            <td>${new Date(upload.date).toLocaleDateString()}</td>
+                                            <td><span class="badge badge-primary">Upload</span></td>
+                                            <td>${upload.schoolName}</td>
+                                            <td>${upload.studentCount} students uploaded</td>
+                                        </tr>
+                                    `).join('') || '<tr><td colspan="4" style="text-align: center;">No recent activity</td></tr>'}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Division Overview</h2>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Division</th>
+                                        <th>Schools</th>
+                                        <th>Students</th>
+                                        <th>Results</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${this.data.settings.divisions.map(div => {
+                                        const divStudents = this.data.students.filter(s => s.division === div);
+                                        const divSchools = [...new Set(divStudents.map(s => s.schoolName))].length;
+                                        const divResults = this.data.results.filter(r => {
+                                            const student = this.data.students.find(s => s.indexNumber === r.indexNumber);
+                                            return student && student.division === div;
+                                        }).length;
+                                        
+                                        return `
+                                            <tr>
+                                                <td><strong>${div}</strong></td>
+                                                <td>${divSchools}</td>
+                                                <td>${divStudents.length}</td>
+                                                <td>${divResults}</td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-primary" onclick="app.navigate('divisions')">
+                                                        View
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        `;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            },
+
+            renderTemplate() {
+                return `
+                    <h1 class="page-title">Download Template</h1>
+                    <div class="breadcrumb">Download student data entry templates</div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Student Registration Template</h2>
+                        </div>
+                        <p style="margin-bottom: 20px; color: var(--secondary);">
+                            Download the template file, fill in your student details, and upload it back to the system.
+                            Please ensure all fields are filled correctly to avoid validation errors.
+                        </p>
+
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="app.downloadTemplate('xlsx')">
+                                <i class="fas fa-file-excel"></i> Download Excel (.xlsx)
+                            </button>
+                            <button class="btn btn-secondary" onclick="app.downloadTemplate('csv')">
+                                <i class="fas fa-file-csv"></i> Download CSV (.csv)
+                            </button>
+                        </div>
+
+                        <div style="margin-top: 30px; padding: 20px; background: #f8fafc; border-radius: 8px;">
+                            <h4 style="margin-bottom: 15px;">Template Instructions:</h4>
+                            <ul style="margin-left: 20px; color: var(--secondary); line-height: 2;">
+                                <li><strong>Division:</strong> Must be one of: ${this.data.settings.divisions.join(', ')}</li>
+                                <li><strong>Serial Number:</strong> Unique number for each student in your school</li>
+                                <li><strong>School Name:</strong> Full official name of the school</li>
+                                <li><strong>Grade:</strong> Grade level (1-13)</li>
+                                <li><strong>Student Name:</strong> Full name of the student</li>
+                                <li><strong>Competition Category:</strong> One of: ${this.data.settings.categories.join(', ')}</li>
+                            </ul>
+                        </div>
+
+                        <div style="margin-top: 20px; padding: 15px; background: #fef3c7; border-radius: 8px; border-left: 4px solid #f59e0b;">
+                            <strong><i class="fas fa-exclamation-triangle"></i> Important:</strong> 
+                            Do not modify the column headers. Ensure no duplicate serial numbers within the same school.
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Sample Data Preview</h2>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Division</th>
+                                        <th>Serial Number</th>
+                                        <th>School Name</th>
+                                        <th>Grade</th>
+                                        <th>Student Name</th>
+                                        <th>Competition Category</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Welikanda</td>
+                                        <td>001</td>
+                                        <td>Example School</td>
+                                        <td>8</td>
+                                        <td>John Doe</td>
+                                        <td>Recitation</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Welikanda</td>
+                                        <td>002</td>
+                                        <td>Example School</td>
+                                        <td>10</td>
+                                        <td>Jane Smith</td>
+                                        <td>Creative Writing</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Welikanda</td>
+                                        <td>003</td>
+                                        <td>Example School</td>
+                                        <td>6</td>
+                                        <td>Bob Johnson</td>
+                                        <td>Spelling</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            },
+
+            renderUpload() {
+                return `
+                    <h1 class="page-title">Upload Student List</h1>
+                    <div class="breadcrumb">Upload student registration data</div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Upload Student Data</h2>
+                        </div>
+                        
+                        <div class="upload-zone" id="uploadZone" ondrop="app.handleDrop(event)" ondragover="app.handleDragOver(event)" ondragleave="app.handleDragLeave(event)" onclick="document.getElementById('fileInput').click()">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <h3>Drop your file here or click to browse</h3>
+                            <p style="color: var(--secondary); margin-top: 10px;">Supports .xlsx, .xls, and .csv files</p>
+                            <input type="file" id="fileInput" style="display: none;" accept=".xlsx,.xls,.csv" onchange="app.handleFileSelect(event)">
+                        </div>
+
+                        <div id="uploadPreview" style="display: none; margin-top: 30px;">
+                            <h4 style="margin-bottom: 15px;">Preview Data</h4>
+                            <div class="table-container" style="max-height: 400px; overflow-y: auto;">
+                                <table id="previewTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Division</th>
+                                            <th>Serial Number</th>
+                                            <th>School Name</th>
+                                            <th>Grade</th>
+                                            <th>Student Name</th>
+                                            <th>Category</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="previewTableBody"></tbody>
+                                </table>
+                            </div>
+                            
+                            <div style="margin-top: 20px; display: flex; gap: 10px;">
+                                <button class="btn btn-primary" onclick="app.confirmUpload()">
+                                    <i class="fas fa-check"></i> Confirm Upload
+                                </button>
+                                <button class="btn btn-secondary" onclick="app.cancelUpload()">
+                                    <i class="fas fa-times"></i> Cancel
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="validationErrors" style="display: none; margin-top: 20px;" class="alert alert-error">
+                            <strong><i class="fas fa-exclamation-circle"></i> Validation Errors Found:</strong>
+                            <ul id="errorList" style="margin-top: 10px; margin-left: 20px;"></ul>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Recent Uploads</h2>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>School</th>
+                                        <th>Students</th>
+                                        <th>Uploaded By</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${this.data.uploads.slice().reverse().map(upload => `
+                                        <tr>
+                                            <td>${new Date(upload.date).toLocaleString()}</td>
+                                            <td>${upload.schoolName}</td>
+                                            <td>${upload.studentCount}</td>
+                                            <td>${upload.uploadedBy}</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-danger" onclick="app.deleteUpload('${upload.id}')" ${!this.data.isAdmin ? 'disabled' : ''}>
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    `).join('') || '<tr><td colspan="5" style="text-align: center;">No uploads yet</td></tr>'}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            },
+
+            renderSchools() {
+                const schools = [...new Set(this.data.students.map(s => s.schoolName))].sort();
+                
+                return `
+                    <h1 class="page-title">School-wise Lists</h1>
+                    <div class="breadcrumb">View students by school</div>
+
+                    <div class="search-filters">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="schoolSearch" placeholder="Search schools..." onkeyup="app.filterSchools()">
+                        </div>
+                        <select class="form-control" id="divisionFilter" onchange="app.filterSchools()" style="width: 200px;">
+                            <option value="">All Divisions</option>
+                            ${this.data.settings.divisions.map(d => `<option value="${d}">${d}</option>`).join('')}
+                        </select>
+                    </div>
+
+                    <div id="schoolsContainer">
+                        ${schools.map(school => {
+                            const students = this.data.students.filter(s => s.schoolName === school);
+                            const division = students[0]?.division || 'Unknown';
+                            
+                            return `
+                                <div class="card school-card" data-school="${school}" data-division="${division}">
+                                    <div class="card-header" style="cursor: pointer;" onclick="app.toggleSchoolList('${school}')">
+                                        <div>
+                                            <h2 class="card-title">${school}</h2>
+                                            <span class="badge badge-primary">${division}</span>
+                                            <span class="badge badge-secondary">${students.length} students</span>
+                                        </div>
+                                        <div class="btn-group">
+                                            <button class="btn btn-sm btn-secondary" onclick="event.stopPropagation(); app.exportSchoolPDF('${school}')">
+                                                <i class="fas fa-file-pdf"></i> PDF
+                                            </button>
+                                            <button class="btn btn-sm btn-primary" onclick="event.stopPropagation(); app.toggleSchoolList('${school}')">
+                                                <i class="fas fa-chevron-down" id="icon-${school}"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div id="list-${school}" style="display: none;">
+                                        <div class="table-container">
+                                            <table>
+                                                <thead>
+                                                    <tr>
+                                                        <th>Index No</th>
+                                                        <th>Serial No</th>
+                                                        <th>Student Name</th>
+                                                        <th>Grade</th>
+                                                        <th>Category</th>
+                                                        <th>Result</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    ${students.map(student => {
+                                                        const result = this.data.results.find(r => r.indexNumber === student.indexNumber);
+                                                        return `
+                                                            <tr>
+                                                                <td><strong>${student.indexNumber || 'Not Generated'}</strong></td>
+                                                                <td>${student.serialNumber}</td>
+                                                                <td>${student.studentName}</td>
+                                                                <td>Grade ${student.grade}</td>
+                                                                <td>${student.competitionCategory}</td>
+                                                                <td>${result ? `<span class="badge badge-success">${result.place}</span>` : '-'}</td>
+                                                            </tr>
+                                                        `;
+                                                    }).join('')}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('') || '<div class="card"><p style="text-align: center; color: var(--secondary);">No schools registered yet</p></div>'}
+                    </div>
+                `;
+            },
+
+            renderDivisions() {
+                return `
+                    <h1 class="page-title">Division-wise Lists</h1>
+                    <div class="breadcrumb">View students by division</div>
+
+                    <div class="tabs">
+                        ${this.data.settings.divisions.map((div, idx) => `
+                            <div class="tab ${idx === 0 ? 'active' : ''}" onclick="app.switchDivision('${div}', this)">
+                                ${div}
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    ${this.data.settings.divisions.map((div, idx) => `
+                        <div id="division-${div}" class="division-content ${idx === 0 ? 'active' : ''}">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h2 class="card-title">${div} Division</h2>
+                                    <div class="btn-group">
+                                        <button class="btn btn-primary" onclick="app.exportDivisionPDF('${div}')">
+                                            <i class="fas fa-file-pdf"></i> Export PDF
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="search-filters">
+                                    <div class="search-box">
+                                        <i class="fas fa-search"></i>
+                                        <input type="text" placeholder="Search students..." onkeyup="app.filterDivisionTable('${div}', this.value)">
+                                    </div>
+                                    <select class="form-control" onchange="app.filterDivisionBySchool('${div}', this.value)" style="width: 200px;">
+                                        <option value="">All Schools</option>
+                                        ${[...new Set(this.data.students.filter(s => s.division === div).map(s => s.schoolName))].map(s => `
+                                            <option value="${s}">${s}</option>
+                                        `).join('')}
+                                    </select>
+                                </div>
+
+                                <div class="table-container">
+                                    <table id="table-${div}">
+                                        <thead>
+                                            <tr>
+                                                <th>Index No</th>
+                                                <th>Serial No</th>
+                                                <th>Student Name</th>
+                                                <th>School</th>
+                                                <th>Grade</th>
+                                                <th>Category</th>
+                                                <th>Result</th>
+                                                ${this.data.isAdmin ? '<th>Action</th>' : ''}
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${this.data.students.filter(s => s.division === div).map(student => {
+                                                const result = this.data.results.find(r => r.indexNumber === student.indexNumber);
+                                                return `
+                                                    <tr>
+                                                        <td><strong>${student.indexNumber || 'Not Generated'}</strong></td>
+                                                        <td>${student.serialNumber}</td>
+                                                        <td>${student.studentName}</td>
+                                                        <td>${student.schoolName}</td>
+                                                        <td>Grade ${student.grade}</td>
+                                                        <td>${student.competitionCategory}</td>
+                                                        <td>${result ? `<span class="badge badge-success">${result.place}</span>` : '-'}</td>
+                                                        ${this.data.isAdmin ? `
+                                                            <td>
+                                                                <button class="btn btn-sm btn-danger" onclick="app.deleteStudent('${student.id}')">
+                                                                    <i class="fas fa-trash"></i>
+                                                                </button>
+                                                            </td>
+                                                        ` : ''}
+                                                    </tr>
+                                                `;
+                                            }).join('') || '<tr><td colspan="7" style="text-align: center;">No students registered in this division</td></tr>'}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                `;
+            },
+
+            renderMasterList() {
+                return `
+                    <h1 class="page-title">Zonal Master List</h1>
+                    <div class="breadcrumb">Complete list of all participants in ${this.data.settings.zoneName}</div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">All Students - ${this.data.settings.year}</h2>
+                            <div class="btn-group">
+                                <button class="btn btn-primary" onclick="app.exportMasterPDF()">
+                                    <i class="fas fa-file-pdf"></i> Export PDF
+                                </button>
+                                <button class="btn btn-secondary" onclick="app.exportMasterExcel()">
+                                    <i class="fas fa-file-excel"></i> Export Excel
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="search-filters">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="masterSearch" placeholder="Search by name, school, index number..." onkeyup="app.filterMasterList()">
+                            </div>
+                            <select class="form-control" id="masterDivisionFilter" onchange="app.filterMasterList()" style="width: 150px;">
+                                <option value="">All Divisions</option>
+                                ${this.data.settings.divisions.map(d => `<option value="${d}">${d}</option>`).join('')}
+                            </select>
+                            <select class="form-control" id="masterGradeFilter" onchange="app.filterMasterList()" style="width: 120px;">
+                                <option value="">All Grades</option>
+                                ${this.data.settings.grades.map(g => `<option value="${g}">Grade ${g}</option>`).join('')}
+                            </select>
+                            <select class="form-control" id="masterCategoryFilter" onchange="app.filterMasterList()" style="width: 150px;">
+                                <option value="">All Categories</option>
+                                ${this.data.settings.categories.map(c => `<option value="${c}">${c}</option>`).join('')}
+                            </select>
+                        </div>
+
+                        <div class="table-container" style="max-height: 600px; overflow-y: auto;">
+                            <table id="masterTable">
+                                <thead>
+                                    <tr>
+                                        <th>Index Number</th>
+                                        <th>Serial Number</th>
+                                        <th>Student Name</th>
+                                        <th>School</th>
+                                        <th>Division</th>
+                                        <th>Grade</th>
+                                        <th>Category</th>
+                                        <th>Result</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${this.data.students.map(student => {
+                                        const result = this.data.results.find(r => r.indexNumber === student.indexNumber);
+                                        return `
+                                            <tr>
+                                                <td><strong>${student.indexNumber || 'Not Generated'}</strong></td>
+                                                <td>${student.serialNumber}</td>
+                                                <td>${student.studentName}</td>
+                                                <td>${student.schoolName}</td>
+                                                <td><span class="badge badge-primary">${student.division}</span></td>
+                                                <td>Grade ${student.grade}</td>
+                                                <td>${student.competitionCategory}</td>
+                                                <td>${result ? `<span class="badge badge-success">${result.place}</span>` : '-'}</td>
+                                            </tr>
+                                        `;
+                                    }).join('') || '<tr><td colspan="8" style="text-align: center;">No students registered yet</td></tr>'}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            },
+
+            renderIndexGenerator() {
+                return `
+                    <h1 class="page-title">Index Number Generator</h1>
+                    <div class="breadcrumb">Generate unique index numbers for all students</div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Index Number Format Configuration</h2>
+                        </div>
+                        
+                        <div class="form-row">
+                            ${this.data.settings.divisions.map(div => `
+                                <div class="form-group">
+                                    <label class="form-label">${div} Division Prefix</label>
+                                    <input type="text" class="form-control" id="prefix-${div}" value="${this.data.settings.indexFormat[div] || ''}" placeholder="e.g., WL">
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div style="margin-top: 20px; padding: 20px; background: #f8fafc; border-radius: 8px;">
+                            <h4 style="margin-bottom: 10px;">Format Preview:</h4>
+                            <p style="color: var(--secondary);">
+                                ${this.data.settings.divisions.map(div => {
+                                    const prefix = this.data.settings.indexFormat[div] || 'XX';
+                                    return `<strong>${div}:</strong> ${prefix}-001, ${prefix}-002, ...`;
+                                }).join('<br>')}
+                            </p>
+                        </div>
+
+                        <div style="margin-top: 20px; display: flex; gap: 10px;">
+                            <button class="btn btn-primary" onclick="app.saveIndexFormat()">
+                                <i class="fas fa-save"></i> Save Format
+                            </button>
+                            <button class="btn btn-success" onclick="app.generateIndexNumbers()">
+                                <i class="fas fa-magic"></i> Generate All Index Numbers
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Generated Index Numbers</h2>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Division</th>
+                                        <th>Current Count</th>
+                                        <th>Last Index Number</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${this.data.settings.divisions.map(div => {
+                                        const divStudents = this.data.students.filter(s => s.division === div);
+                                        const withIndex = divStudents.filter(s => s.indexNumber).length;
+                                        const lastIndex = divStudents
+                                            .filter(s => s.indexNumber)
+                                            .sort((a, b) => b.indexNumber.localeCompare(a.indexNumber))[0]?.indexNumber || 'None';
+                                        
+                                        return `
+                                            <tr>
+                                                <td><strong>${div}</strong></td>
+                                                <td>${withIndex} / ${divStudents.length}</td>
+                                                <td>${lastIndex}</td>
+                                                <td>
+                                                    ${withIndex === divStudents.length ? 
+                                                        '<span class="badge badge-success">Complete</span>' : 
+                                                        '<span class="badge badge-warning">Pending</span>'}
+                                                </td>
+                                            </tr>
+                                        `;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            },
+
+            renderResultsEntry() {
+                return `
+                    <h1 class="page-title">Results Entry</h1>
+                    <div class="breadcrumb">Enter competition results by category</div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Quick Entry by Index Number</h2>
+                        </div>
+                        
+                        <div class="form-row" style="margin-bottom: 20px;">
+                            <div class="form-group" style="flex: 2;">
+                                <label class="form-label">Enter Index Number</label>
+                                <input type="text" class="form-control" id="resultIndexInput" placeholder="e.g., WL-001" onkeyup="app.lookupStudent(event)">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Place</label>
+                                <select class="form-control" id="resultPlace">
+                                    <option value="1st">1st Place</option>
+                                    <option value="2nd">2nd Place</option>
+                                    <option value="3rd">3rd Place</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="display: flex; align-items: flex-end;">
+                                <button class="btn btn-primary" onclick="app.saveResult()">
+                                    <i class="fas fa-save"></i> Save Result
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="studentLookupResult" style="display: none; padding: 20px; background: #f0fdf4; border-radius: 8px; border-left: 4px solid var(--success);">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Category-Based Entry Matrix</h2>
+                        </div>
+                        
+                        <div class="tabs">
+                            ${this.data.settings.categories.map((cat, idx) => `
+                                <div class="tab ${idx === 0 ? 'active' : ''}" onclick="app.switchCategory('${cat}', this)">
+                                    ${cat}
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        ${this.data.settings.categories.map((cat, idx) => `
+                            <div id="category-${cat.replace(/\s+/g, '-')}" class="division-content ${idx === 0 ? 'active' : ''}">
+                                <div class="table-container">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Index Number</th>
+                                                <th>Student Name</th>
+                                                <th>School</th>
+                                                <th>Grade</th>
+                                                <th>1st Place</th>
+                                                <th>2nd Place</th>
+                                                <th>3rd Place</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${this.data.students
+                                                .filter(s => s.competitionCategory === cat)
+                                                .map(student => {
+                                                    const existingResult = this.data.results.find(r => r.indexNumber === student.indexNumber);
+                                                    return `
+                                                        <tr>
+                                                            <td>${student.indexNumber || 'N/A'}</td>
+                                                            <td>${student.studentName}</td>
+                                                            <td>${student.schoolName}</td>
+                                                            <td>Grade ${student.grade}</td>
+                                                            <td>
+                                                                <input type="radio" name="result-${student.id}" value="1st" 
+                                                                    ${existingResult?.place === '1st' ? 'checked' : ''}
+                                                                    onchange="app.saveCategoryResult('${student.id}', '1st')">
+                                                            </td>
+                                                            <td>
+                                                                <input type="radio" name="result-${student.id}" value="2nd" 
+                                                                    ${existingResult?.place === '2nd' ? 'checked' : ''}
+                                                                    onchange="app.saveCategoryResult('${student.id}', '2nd')">
+                                                            </td>
+                                                            <td>
+                                                                <input type="radio" name="result-${student.id}" value="3rd" 
+                                                                    ${existingResult?.place === '3rd' ? 'checked' : ''}
+                                                                    onchange="app.saveCategoryResult('${student.id}', '3rd')">
+                                                            </td>
+                                                        </tr>
+                                                    `;
+                                                }).join('') || '<tr><td colspan="7" style="text-align: center;">No students in this category</td></tr>'}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Results Summary</h2>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Category</th>
+                                        <th>1st Place</th>
+                                        <th>2nd Place</th>
+                                        <th>3rd Place</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${this.data.settings.categories.map(cat => {
+                                        const catResults = this.data.results.filter(r => {
+                                            const student = this.data.students.find(s => s.indexNumber === r.indexNumber);
+                                            return student?.competitionCategory === cat;
+                                        });
+                                        return `
+                                            <tr>
+                                                <td><strong>${cat}</strong></td>
+                                                <td>${catResults.filter(r => r.place === '1st').length}</td>
+                                                <td>${catResults.filter(r => r.place === '2nd').length}</td>
+                                                <td>${catResults.filter(r => r.place === '3rd').length}</td>
+                                                <td>${catResults.length}</td>
+                                            </tr>
+                                        `;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            },
+
+            renderResultsSearch() {
+                return `
+                    <h1 class="page-title">School Results Search</h1>
+                    <div class="breadcrumb">Search results by school</div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Search School Results</h2>
+                        </div>
+                        
+                        <div class="search-filters">
+                            <div class="search-box" style="flex: 1;">
+                                <i class="fas fa-school"></i>
+                                <input type="text" id="schoolResultSearch" list="schoolsList" placeholder="Type or select school name..." onchange="app.searchSchoolResults()">
+                                <datalist id="schoolsList">
+                                    ${[...new Set(this.data.students.map(s => s.schoolName))].map(s => `<option value="${s}">`).join('')}
+                                </datalist>
+                            </div>
+                            <button class="btn btn-primary" onclick="app.searchSchoolResults()">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+
+                        <div id="schoolResultsDisplay" style="display: none;">
+                            <div style="margin-bottom: 20px; padding: 20px; background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); border-radius: 8px;">
+                                <h3 id="resultSchoolName" style="margin-bottom: 5px;"></h3>
+                                <p id="resultSchoolStats" style="color: var(--secondary);"></p>
+                            </div>
+
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Student Name</th>
+                                            <th>Grade</th>
+                                            <th>Category</th>
+                                            <th>Place</th>
+                                            <th>Certificate</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="schoolResultsTable">
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div style="margin-top: 20px;" class="btn-group">
+                                <button class="btn btn-primary" onclick="app.exportSchoolResultsPDF()">
+                                    <i class="fas fa-file-pdf"></i> Export Results PDF
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">All Winners by Division</h2>
+                        </div>
+                        ${this.data.settings.divisions.map(div => `
+                            <div style="margin-bottom: 30px;">
+                                <h3 style="margin-bottom: 15px; color: var(--primary);">${div} Division</h3>
+                                <div class="table-container">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Place</th>
+                                                <th>Student</th>
+                                                <th>School</th>
+                                                <th>Category</th>
+                                                <th>Grade</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${this.data.results
+                                                .map(r => {
+                                                    const student = this.data.students.find(s => s.indexNumber === r.indexNumber);
+                                                    return { ...r, student };
+                                                })
+                                                .filter(r => r.student?.division === div)
+                                                .sort((a, b) => {
+                                                    const placeOrder = { '1st': 1, '2nd': 2, '3rd': 3 };
+                                                    return placeOrder[a.place] - placeOrder[b.place];
+                                                })
+                                                .map(r => `
+                                                    <tr>
+                                                        <td><span class="badge badge-success">${r.place}</span></td>
+                                                        <td>${r.student?.studentName}</td>
+                                                        <td>${r.student?.schoolName}</td>
+                                                        <td>${r.student?.competitionCategory}</td>
+                                                        <td>Grade ${r.student?.grade}</td>
+                                                    </tr>
+                                                `).join('') || '<tr><td colspan="5" style="text-align: center;">No results yet</td></tr>'}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            },
+
+            renderCertificates() {
+                return `
+                    <h1 class="page-title">Certificate Generator</h1>
+                    <div class="breadcrumb">Generate winner certificates</div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Generate Certificates</h2>
+                        </div>
+                        
+                        <div class="search-filters">
+                            <select class="form-control" id="certDivision" onchange="app.loadCertificateStudents()" style="width: 200px;">
+                                <option value="">Select Division</option>
+                                ${this.data.settings.divisions.map(d => `<option value="${d}">${d}</option>`).join('')}
+                            </select>
+                            <select class="form-control" id="certCategory" onchange="app.loadCertificateStudents()" style="width: 200px;">
+                                <option value="">Select Category</option>
+                                ${this.data.settings.categories.map(c => `<option value="${c}">${c}</option>`).join('')}
+                            </select>
+                            <button class="btn btn-primary" onclick="app.generateAllCertificates()">
+                                <i class="fas fa-magic"></i> Generate All
+                            </button>
+                        </div>
+
+                        <div id="certificatesList" style="margin-top: 30px;">
+                            <p style="text-align: center; color: var(--secondary);">Select filters to view winners</p>
+                        </div>
+                    </div>
+
+                    <div class="card" id="certPreviewCard" style="display: none;">
+                        <div class="card-header">
+                            <h2 class="card-title">Certificate Preview</h2>
+                        </div>
+                        <div id="certificateContainer">
+                            <!-- Certificate preview will be inserted here -->
+                        </div>
+                        <div style="margin-top: 20px; text-align: center;">
+                            <button class="btn btn-primary" onclick="app.downloadCertificate()">
+                                <i class="fas fa-download"></i> Download PDF
+                            </button>
+                        </div>
+                    </div>
+                `;
+            },
+
+            renderSettings() {
+                return `
+                    <h1 class="page-title">System Settings</h1>
+                    <div class="breadcrumb">Configure competition parameters</div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">General Settings</h2>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Zone Name</label>
+                                <input type="text
